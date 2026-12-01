@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sole Survivor</title>
+<style>
+  :root { --blood:#8e1b22; --blood2:#b8323a; --gold:#d8b77a; --ink:#e9dfd0; --dim:#9a8c7c; --panel:rgba(18,10,14,.86); --edge:rgba(216,183,122,.35); }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#07040a; overflow:hidden; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Liberation Sans", sans-serif; color:var(--ink); }
+  #game { position:fixed; inset:0; }
+  #game canvas { display:block; width:100%; height:100%; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  .hidden { display:none !important; }
+  button { font: inherit; cursor:pointer; }
+
+  /* -------- HUD -------- */
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  #vignette { position:fixed; inset:0; pointer-events:none; box-shadow: inset 0 0 180px 60px rgba(0,0,0,.85); transition: box-shadow .2s; }
+  #dmgflash { position:fixed; inset:0; pointer-events:none; background: radial-gradient(ellipse at center, rgba(120,0,0,0) 40%, rgba(160,0,10,.7) 100%); opacity:0; transition: opacity .25s; }
+  #blind { position:fixed; inset:0; pointer-events:none; background:#fff3e0; opacity:0; }
+  #lockerview { position:fixed; inset:0; pointer-events:none; background: repeating-linear-gradient(180deg, rgba(5,6,6,.97) 0 26px, rgba(0,0,0,0) 26px 34px); }
+  #lockerview::after { content:''; position:absolute; inset:0; box-shadow: inset 0 0 0 9vw #050606; }
+  #objective { position:absolute; left:18px; top:16px; background:var(--panel); border:1px solid var(--edge); border-left:3px solid var(--blood2); padding:10px 14px; min-width:280px; max-width:360px; }
+  #objective h4 { margin:0 0 6px; font-size:12px; letter-spacing:.18em; color:var(--gold); font-weight:600; }
+  #objective .line { font-size:14px; margin:3px 0; }
+  #objective .done { color:#7fae74; text-decoration: line-through; opacity:.75; }
+  #timer { position:absolute; left:50%; top:14px; transform:translateX(-50%); font-size:26px; letter-spacing:.1em; text-shadow:0 2px 8px #000; }
+  #timer small { display:block; text-align:center; font-size:10px; letter-spacing:.3em; color:var(--dim); }
+  #kstage { position:absolute; right:18px; top:16px; background:var(--panel); border:1px solid var(--edge); padding:10px 14px; width:250px; }
+  #kstage .title { font-size:16px; color:#ff9f6a; }
+  #kstage .pips { display:flex; gap:6px; margin:6px 0; }
+  #kstage .pip { flex:1; height:6px; background:#2a1a1a; border:1px solid #4a2a2a; }
+  #kstage .pip.on { background: linear-gradient(90deg,#ff6a20,#ff3a10); box-shadow:0 0 8px #ff5a10; }
+  #kstage .sub { font-size:12px; color:var(--dim); }
+  #vitals { position:absolute; left:18px; bottom:18px; width:300px; }
+  .bar { height:12px; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.15); margin-top:5px; position:relative; }
+  .bar > i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,#7a1018,#c8303a); }
+  .bar.st > i { background:linear-gradient(90deg,#8a7a4a,#d8c07a); }
+  .bar.kh > i { background:linear-gradient(90deg,#7a3a10,#ff7a2a); }
+  #vitals .lbl { font-size:11px; letter-spacing:.2em; color:var(--dim); margin-top:8px; }
+  #inv { display:flex; gap:8px; margin-top:10px; }
+  .slot { background:var(--panel); border:1px solid var(--edge); padding:6px 10px; font-size:13px; min-width:62px; text-align:center; }
+  .slot b { display:block; font-size:10px; color:var(--dim); letter-spacing:.15em; font-weight:500; }
+  #abilities { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:10px; }
+  .ab { width:92px; background:var(--panel); border:1px solid var(--edge); padding:7px 6px 6px; text-align:center; position:relative; overflow:hidden; }
+  .ab .k { font-size:11px; color:var(--gold); border:1px solid var(--edge); padding:0 5px; display:inline-block; }
+  .ab .n { font-size:11.5px; margin-top:4px; line-height:1.15; }
+  .ab .cd { position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.72); }
+  .ab .cdt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; text-shadow:0 0 6px #000; }
+  #prompt { position:absolute; left:50%; top:62%; transform:translateX(-50%); background:rgba(10,6,8,.8); border:1px solid var(--edge); padding:7px 14px; font-size:15px; white-space:nowrap; }
+  #prompt kbd, .kbd { display:inline-block; border:1px solid var(--gold); color:var(--gold); padding:0 6px; margin-right:6px; font-family:inherit; font-size:13px; border-radius:3px; }
+  #holdring { position:absolute; left:50%; top:56%; transform:translate(-50%,-50%); width:64px; height:64px; }
+  #crosshair { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(255,240,220,.7); box-shadow:0 0 3px #000; }
+  #subs { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:min(760px,80vw); display:flex; flex-direction:column; align-items:center; gap:4px; }
+  #subs .s { background:rgba(0,0,0,.62); padding:4px 12px; font-size:16px; border-radius:3px; text-align:center; transition:opacity .5s; }
+  #subs .s b { color:var(--gold); font-weight:600; }
+  #toasts { position:absolute; left:50%; top:76px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .toast { background:linear-gradient(90deg, rgba(60,10,14,.0), rgba(60,10,14,.92) 15%, rgba(60,10,14,.92) 85%, rgba(60,10,14,0)); padding:8px 60px; font-size:17px; letter-spacing:.04em; text-align:center; animation: tin .35s ease-out; }
+  .toast.good { background:linear-gradient(90deg, rgba(20,40,24,0), rgba(20,50,30,.92) 15%, rgba(20,50,30,.92) 85%, rgba(20,40,24,0)); }
+  .toast.fire { background:linear-gradient(90deg, rgba(80,30,0,0), rgba(110,40,5,.94) 15%, rgba(110,40,5,.94) 85%, rgba(80,30,0,0)); }
+  @keyframes tin { from { opacity:0; transform: translateY(-8px);} to { opacity:1; transform:none; } }
+  #bubbles { position:absolute; inset:0; }
+  .bubble { position:absolute; transform:translate(-50%,-100%); background:rgba(12,8,10,.88); border:1px solid var(--edge); padding:5px 10px; font-size:13.5px; max-width:260px; text-align:center; border-radius:4px; white-space:normal; }
+  .bubble b { color:var(--gold); font-size:11px; display:block; letter-spacing:.08em; }
+  .tag { position:absolute; transform:translate(-50%,-100%); font-size:11.5px; color:var(--ink); text-shadow:0 1px 3px #000, 0 0 2px #000; white-space:nowrap; text-align:center; }
+  .tag i { font-style:normal; color:var(--dim); font-size:10.5px; display:block; }
+  #pings { position:absolute; inset:0; }
+  .ping { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border:2px solid #ff3a2a; border-radius:50%; animation: ping 1s ease-out forwards; }
+  @keyframes ping { from { transform:scale(.3); opacity:1; } to { transform:scale(1.6); opacity:0; } }
+  #crew { position:absolute; right:18px; top:150px; width:250px; display:flex; flex-direction:column; gap:6px; }
+  .crew { background:var(--panel); border:1px solid rgba(255,255,255,.08); padding:6px 10px; font-size:12.5px; }
+  .crew .nm { display:flex; justify-content:space-between; }
+  .crew .nm span:last-child { color:var(--dim); font-size:11px; }
+  .crew .st { color:var(--dim); font-size:11.5px; }
+  .crew.dead { opacity:.45; text-decoration: line-through; }
+  .crew .tb { height:3px; background:#222; margin-top:4px; } .crew .tb > i { display:block; height:100%; background:var(--gold); }
+  #lookhint { position:absolute; left:50%; top:40%; transform:translateX(-50%); background:rgba(0,0,0,.7); padding:10px 18px; border:1px solid var(--edge); font-size:15px; }
+  #helpline { position:absolute; right:18px; bottom:18px; font-size:12px; color:var(--dim); text-align:right; line-height:1.6; }
+
+  /* -------- chat -------- */
+  #chat { position:fixed; right:22px; top:50%; transform:translateY(-50%); width:min(430px, 92vw); max-height:84vh; background:rgba(16,9,12,.95); border:1px solid var(--edge); border-top:3px solid var(--blood2); display:flex; flex-direction:column; pointer-events:auto; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+  #chat header { padding:12px 14px 8px; border-bottom:1px solid rgba(255,255,255,.08); }
+  #chat header .nm { font-size:20px; color:var(--gold); }
+  #chat header .meta { font-size:12px; color:var(--dim); margin-top:2px; }
+  #chat header .row { display:flex; gap:10px; align-items:center; margin-top:6px; font-size:12px; }
+  #chat header .trust { flex:1; height:5px; background:#2a2020; } #chat header .trust i { display:block; height:100%; background:linear-gradient(90deg,#8a5a2a,#d8b77a); }
+  #chat header .brk { position:relative; } #chat header .brk i { background:linear-gradient(90deg,#5a2a2a,#e0343c); } #chat header .brk::after { content:''; position:absolute; left:60%; top:-3px; bottom:-3px; width:2px; background:#fff; opacity:.7; }
+  #reveal { position:absolute; transform:translate(-50%,-50%); color:#ffcf40; font-size:13px; letter-spacing:.15em; text-align:center; text-shadow:0 0 6px #000, 0 0 2px #000; }
+  #reveal::before { content:''; display:block; width:26px; height:26px; margin:0 auto 3px; border:2px solid #ffcf40; border-radius:50%; box-shadow:0 0 12px #ffaa20; animation: ping 1.2s ease-out infinite; }
+  #chat .traits { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  #chat .traits span { font-size:10.5px; border:1px solid rgba(255,255,255,.12); padding:1px 6px; color:#cbbfae; }
+  #chat .mem { font-size:11.5px; color:#b9a48a; margin-top:6px; font-style:italic; }
+  #chatlog { flex:1; overflow-y:auto; padding:10px 14px; display:flex; flex-direction:column; gap:8px; min-height:160px; max-height:40vh; }
+  .msg { font-size:14.5px; line-height:1.35; max-width:88%; padding:7px 10px; border-radius:6px; }
+  .msg.me { align-self:flex-end; background:#3a1a1e; }
+  .msg.npc { align-self:flex-start; background:#241c1a; border:1px solid rgba(216,183,122,.18); }
+  .msg.sys { align-self:center; font-size:12px; color:var(--dim); background:none; font-style:italic; }
+  #chips { display:flex; flex-wrap:wrap; gap:5px; padding:6px 14px; }
+  #chips button { background:#1e1416; border:1px solid rgba(216,183,122,.3); color:#e0d2bd; font-size:12px; padding:3px 8px; border-radius:12px; }
+  #chips button:hover { background:#3a2224; }
+  #chatin { display:flex; gap:6px; padding:10px 14px 12px; border-top:1px solid rgba(255,255,255,.08); }
+  #chatin input { flex:1; background:#0c0709; border:1px solid var(--edge); color:var(--ink); padding:9px 10px; font-size:15px; outline:none; }
+  #chatin input:focus { border-color:var(--gold); }
+  #chatin button { background:var(--blood); border:1px solid var(--blood2); color:#fff; padding:0 12px; }
+  #mic { background:#1e1416 !important; border:1px solid var(--edge) !important; min-width:46px; }
+  #mic.on { background:#a0141e !important; box-shadow:0 0 12px #f33; }
+  #mic:disabled { opacity:.4; cursor:not-allowed; }
+  #micstate { font-size:11.5px; color:var(--dim); padding:0 14px 10px; }
+
+  /* -------- menus -------- */
+  .screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:auto; }
+  #title { background: radial-gradient(ellipse at 30% 30%, rgba(80,10,20,.25), rgba(5,2,6,.55) 60%, rgba(0,0,0,.85)); flex-direction:column; overflow-y:auto; padding:30px 0; justify-content:flex-start; }
+  #title .logo { font-size:clamp(44px, 7vw, 92px); letter-spacing:.06em; line-height:.9; color:#e9d9c0; text-shadow: 0 0 30px rgba(180,30,40,.6), 0 4px 0 #3a0a10; text-align:center; margin-top:2vh; }
+  #title .tag2 { letter-spacing:.42em; color:var(--gold); font-size:13px; margin-top:10px; text-align:center; }
+  #title .blurb { max-width:640px; text-align:center; color:#cdbfae; margin:12px auto 0; font-size:14.5px; line-height:1.5; padding:0 20px; }
+  .roles { display:flex; gap:18px; margin-top:22px; flex-wrap:wrap; justify-content:center; padding: 0 16px; }
+  .role { width:300px; background:rgba(16,8,11,.88); border:1px solid var(--edge); padding:16px 18px; text-align:left; color:var(--ink); transition: transform .15s, border-color .15s; }
+  .role:hover, .role.sel { border-color:var(--gold); transform: translateY(-3px); }
+  .role.sel { box-shadow:0 0 0 2px var(--blood2), 0 10px 30px rgba(140,20,30,.35); }
+  .role h3 { margin:0; font-size:22px; color:var(--gold); }
+  .role .who { font-size:12px; color:var(--dim); letter-spacing:.12em; margin-top:2px; }
+  .role p { font-size:13.5px; line-height:1.45; margin:8px 0 0; color:#d6c9b6; }
+  .opts { display:flex; gap:18px; margin-top:18px; align-items:center; flex-wrap:wrap; justify-content:center; font-size:14px; }
+  .seg { display:inline-flex; border:1px solid var(--edge); }
+  .seg button { background:transparent; color:var(--ink); border:none; padding:6px 12px; font-size:13px; }
+  .seg button.on { background:var(--blood); }
+  .big { background:linear-gradient(180deg,#a3222c,#6e121a); border:1px solid #d04a52; color:#fff; padding:12px 46px; font-size:18px; letter-spacing:.2em; margin-top:20px; box-shadow:0 6px 24px rgba(150,20,30,.4); }
+  .big:hover { filter:brightness(1.15); }
+  .ghost { background:transparent; border:1px solid var(--edge); color:var(--ink); padding:8px 18px; font-size:14px; }
+  .cols { display:flex; gap:18px; margin-top:22px; flex-wrap:wrap; justify-content:center; padding:0 16px 20px; }
+  .card { background:rgba(16,8,11,.82); border:1px solid rgba(255,255,255,.08); padding:12px 16px; width:330px; font-size:12.5px; line-height:1.55; color:#cdbfae; }
+  .card h5 { margin:0 0 6px; color:var(--gold); letter-spacing:.15em; font-size:11.5px; font-weight:600; }
+  .card ul { margin:0; padding-left:16px; }
+  #pause, #endscr { background: rgba(5,2,6,.78); flex-direction:column; }
+  .panel { background:rgba(18,9,12,.95); border:1px solid var(--edge); border-top:3px solid var(--blood2); padding:22px 28px; min-width:360px; max-width:620px; max-height:90vh; overflow-y:auto; }
+  .panel h2 { margin:0 0 10px; font-size:30px; color:var(--gold); }
+  .panel .row { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:10px 0; font-size:14px; }
+  .panel .btns { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .stats { font-size:14px; line-height:1.8; color:#d6c9b6; }
+  .stats b { color:var(--ink); }
+  .xp { height:8px; background:#2a1a1a; margin-top:8px; } .xp i { display:block; height:100%; background:linear-gradient(90deg,#b8823a,#f0c86a); }
+  .ctrl { font-size:13px; line-height:1.75; color:#d0c3b0; columns:2; column-gap:24px; }
+  input[type=range] { accent-color: var(--blood2); }
+  /* -------- character select -------- */
+  #charsel { background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 38%, rgba(6,3,6,.82) 52%, rgba(6,3,6,.94) 100%); justify-content:flex-end; }
+  #charsel .cspanel { width:min(600px, 58vw); margin-right:3vw; max-height:94vh; overflow-y:auto; padding:10px 6px; }
+  #charsel h2 { margin:0; font-size:clamp(26px,3.4vw,40px); color:#e9d9c0; letter-spacing:.08em; text-shadow:0 0 18px rgba(180,30,40,.5); }
+  #charsel .cssub { color:var(--gold); letter-spacing:.3em; font-size:12px; margin:4px 0 14px; }
+  #csgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:10px; }
+  .cslot { background:rgba(16,8,11,.9); border:1px solid var(--edge); padding:6px 6px 8px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--ink); font-size:11px; letter-spacing:.12em; }
+  .cslot .por { width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:34px; color:rgba(255,255,255,.14); background:repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 6px, rgba(0,0,0,0) 6px 12px), #0c0709; font-family:Georgia,serif; }
+  .cslot .por.rowan { background: radial-gradient(circle at 50% 38%, #c89a7a 0 15%, rgba(0,0,0,0) 16%), radial-gradient(ellipse at 50% 92%, #5a3a22 0 36%, rgba(0,0,0,0) 37%), linear-gradient(180deg,#3a1c20,#120a0c); position:relative; }
+  .cslot .por.rowan::before { content:'Y   Y'; position:absolute; top:6%; font-size:20px; color:#d9c2a2; letter-spacing:.2em; }
+  .cslot.sel { border-color:var(--gold); box-shadow:0 0 0 2px var(--blood2), 0 6px 20px rgba(140,20,30,.35); }
+  .cslot.locked { opacity:.55; cursor:default; }
+  .cslot.locked span { color:var(--dim); font-size:9.5px; }
+  .csinfo { margin-top:14px; background:rgba(16,8,11,.88); border:1px solid var(--edge); padding:12px 16px; font-size:13.5px; line-height:1.5; color:#d6c9b6; }
+  .csinfo h3 { margin:0; color:var(--gold); font-size:22px; }
+  .csinfo .who { font-size:12px; color:var(--dim); letter-spacing:.12em; }
+  #charsel .btns { display:flex; gap:12px; align-items:center; margin-top:4px; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="dmgflash"></div>
+  <div id="blind"></div>
+  <div id="lockerview" class="hidden"></div>
+  <div id="bubbles"></div>
+  <div id="pings"></div>
+  <div id="crosshair"></div>
+  <div id="objective"><h4 class="serif">OBJECTIVE · RADIO TOWER</h4><div id="objlines"></div></div>
+  <div id="timer" class="serif"><span id="timeval">12:00</span><small>UNTIL DAWN</small></div>
+  <div id="kstage"><div class="sub">KILLER 001</div><div class="title serif" id="kstitle">The Wanderer</div><div class="pips"><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div><div class="sub" id="kssub">Fully clothed. Controlled.</div><div class="bar kh" id="khbar" style="margin-top:8px"><i style="width:100%"></i></div></div>
+  <div id="crew"></div>
+  <div id="vitals">
+    <div class="lbl" id="whoami">ROWAN · SURVIVOR</div>
+    <div class="bar" id="hpbar"><i style="width:100%"></i></div>
+    <div class="bar st" id="stbar"><i style="width:100%"></i></div>
+    <div id="inv"></div>
+  </div>
+  <div id="abilities" class="hidden"></div>
+  <div id="prompt" class="hidden"></div>
+  <svg id="holdring" class="hidden" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="rgba(0,0,0,.6)" stroke-width="6" fill="none"/><circle id="holdarc" cx="32" cy="32" r="27" stroke="#d8b77a" stroke-width="6" fill="none" stroke-dasharray="169.6" stroke-dashoffset="169.6" transform="rotate(-90 32 32)"/></svg>
+  <div id="subs"></div>
+  <div id="toasts"></div>
+  <div id="reveal" class="hidden">ROWAN</div>
+  <div id="lookhint" class="hidden">Click to look around</div>
+  <div id="helpline"></div>
+</div>
+
+<div id="chat" class="hidden">
+  <header>
+    <div class="nm serif" id="cname">Carimaya Reyes</div>
+    <div class="meta" id="cmeta">AI Survivor · Calm</div>
+    <div class="row"><span>Trust</span><div class="trust"><i id="ctrust" style="width:50%"></i></div><span id="ctrustv">50</span></div>
+    <div class="row"><span>Breaking point</span><div class="trust brk"><i id="cbreak" style="width:10%"></i></div><span id="cbreakv">Holding</span></div>
+    <div class="traits" id="ctraits"></div>
+    <div class="mem" id="cmem"></div>
+  </header>
+  <div id="chatlog"></div>
+  <div id="chips"></div>
+  <div id="chatin"><button id="mic" title="Hold to talk (or hold V)">🎙</button><input id="chatinput" maxlength="160" placeholder="Say anything… e.g. “Follow me” or “Have you seen him?”" autocomplete="off" /><button id="chatsend">Say</button></div>
+  <div id="micstate">Hold 🎙 or V to speak · Enter to send · Esc to leave</div>
+</div>
+
+<div id="title" class="screen">
+  <div class="logo serif">SOLE<br/>SURVIVOR</div>
+  <div class="tag2 serif">ABANDONED SUMMER CAMP · FIRST PLAYABLE</div>
+  <div class="blurb">A 1v1 asymmetrical horror game. One Survivor. One Killer. A camp full of living people who remember what you say, and what you do.</div>
+  <div class="roles">
+    <button class="role sel" data-role="survivor"><h3 class="serif">Survivor</h3><div class="who">ROWAN · VS AI KILLER</div><p>Find 3 radio parts, restore the tower and call for help, then escape through the front gate. Talk to the people trapped here: they can follow, hide, fight, distract, and rig the Killer's own clothes into traps.</p></button>
+    <button class="role" data-role="killer"><h3 class="serif">Killer 001</h3><div class="who">THE UNBURDENED · VS AI SURVIVOR</div><p>Hunt Rowan before the call goes out and the gate opens. Burn with the lantern, snare with the chain, and shed your burdens to grow stronger. Every layer you drop can be turned against you.</p></button>
+  </div>
+  <div class="opts">
+    <span>AI Difficulty</span><div class="seg" id="diff"><button data-d="0">Easy</button><button data-d="1" class="on">Normal</button><button data-d="2">Hard</button></div>
+    <label><input type="checkbox" id="ttsopt" checked /> Spoken NPC voices</label>
+  </div>
+  <button class="big serif" id="startbtn">ENTER THE CAMP</button>
+  <div style="margin-top:8px;font-size:12.5px;color:var(--dim)" id="levelline"></div>
+  <div class="cols">
+    <div class="card"><h5>CONTROLS</h5>
+      <b>Survivor</b>: WASD move · Mouse look · Shift sprint · C crouch · Left click attack/shoot · E interact (hold for tasks) · T talk · Q use medkit · F flashlight<br/>
+      <b>Killer</b>: Left click Chain swing · Right click Kindling · Q Chain Snare · R Shed the Burden · Shift Blazing Pursuit · E search lockers / break traps<br/>
+      <b>Talking</b>: type anything, or hold V / 🎙 to speak · Esc pause</div>
+    <div class="card"><h5>IN THIS PROTOTYPE</h5><ul>
+      <li>Typed and spoken conversations with 5 NPCs</li>
+      <li>Personality, emotions, memory, trust and relationships</li>
+      <li>NPCs follow, stay, hide, help, distract, heal, give and set traps</li>
+      <li>NPCs chat with each other and warn about the Killer</li>
+      <li>Killer 001 with 3 clothing stages, Rebind traps, forced re-dressing</li>
+      <li>6 weapons, hiding lockers, radio tower objective, gate escape</li></ul></div>
+    <div class="card"><h5>PLANNED · NOT YET BUILT</h5><ul>
+      <li>Online 1v1 human versus human</li>
+      <li>More Killers, Survivors and maps (Hospital, Carnival, Facility)</li>
+      <li>Cloud AI conversations (this build understands you offline)</li>
+      <li>Cosmetics, mastery and ability customization</li></ul></div>
+  </div>
+</div>
+
+<div id="charsel" class="screen hidden">
+  <div class="cspanel">
+    <h2 class="serif">CHOOSE YOUR SURVIVOR</h2>
+    <div class="cssub serif">1 OF 13 UNLOCKED · MORE ARRIVING SOON</div>
+    <div id="csgrid"></div>
+    <div class="csinfo"><h3 class="serif">Rowan</h3><div class="who">THE STAG · SURVIVOR</div>
+      Camp counsellor turned last line of defence. Tough, quick on his feet and good with whatever he can grab. Find the radio parts, call for help and get everyone out through the gate.</div>
+    <div class="btns"><button class="big serif" id="csplay">PLAY AS ROWAN</button><button class="ghost" id="csback" style="margin-top:20px">Back</button></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h2 class="serif">Paused</h2>
+    <div class="row"><span>Mouse sensitivity</span><input type="range" id="sens" min="0.3" max="2.5" step="0.05" value="1" /></div>
+    <div class="row"><span>Spoken NPC voices</span><input type="checkbox" id="ttsopt2" checked /></div>
+    <div class="row"><span>Microphone</span><span id="micinfo" style="color:var(--dim);font-size:12.5px;text-align:right"></span></div>
+    <div class="row"><span>Graphics quality</span><div class="seg" id="qual"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2" class="on">High</button></div></div>
+    <div class="ctrl" id="pausectrl"></div>
+    <div class="btns"><button class="big serif" id="resume" style="margin-top:0">RESUME</button><button class="ghost" id="quit">Quit to title</button></div>
+  </div>
+</div>
+
+<div id="endscr" class="screen hidden">
+  <div class="panel">
+    <h2 class="serif" id="endtitle">You escaped</h2>
+    <div id="endsub" style="color:#cdbfae;margin-bottom:12px"></div>
+    <div class="stats" id="endstats"></div>
+    <div id="xpline" style="margin-top:12px;font-size:13px;color:var(--gold)"></div>
+    <div class="xp"><i id="xpbar" style="width:0%"></i></div>
+    <div class="btns"><button class="big serif" id="again" style="margin-top:0">PLAY AGAIN</button><button class="ghost" id="swap">Switch side</button><button class="ghost" id="totitle">Title</button></div>
+  </div>
+</div>
+
+<script data-tesana-bootstrap type="application/json" id="tesana-bootstrap-data">{"gameId": "b9628875-1140-4d6a-8782-850ace09e8d1", "endpoint": "https://d3cbjx3gy93tul.cloudfront.net"}</script>
+<script data-tesana-bootstrap>
+  // Set the bootstrap BEFORE the SDK loads: its init() reads this
+  // synchronously. Reversing these two tags silently forces the SDK
+  // into its offline path.
+  (function () {
+    try {
+      var d = document.getElementById('tesana-bootstrap-data');
+      var cfg = d ? JSON.parse(d.textContent || '{}') : {};
+      window.__TESANA__ = Object.assign({}, window.__TESANA__ || {}, cfg);
+    } catch (e) { /* malformed bootstrap: the SDK's own offline path takes over */ }
+  })();
+</script>
+<script data-tesana-bootstrap src="https://unpkg.com/@tesana/sdk@1.6.0/dist/tesana.iife.js"></script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "game": "game-20261130-0a8d96e1",
+  "sources": {
+    "generated": "made for this game by Tesana's AI generators",
+    "library": "taken from Tesana's asset library",
+    "uploaded": "uploaded by your team",
+    "project": "written in the project (by the game's code or by hand); no generation record"
+  },
+  "counts": {
+    "generated": 8,
+    "library": 0,
+    "uploaded": 15,
+    "project": 2
+  },
+  "assets": [
+    {
+      "path": "assets/imports/Nmodel_stag_clothing_v.3.fbx",
+      "kind": "model",
+      "bytes": 6501996,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/Sole_Survivor_Game_Design_Bible_v1_SFW_.zip",
+      "kind": "other",
+      "bytes": 2316872,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/Sole_Survivor_Game_Design_Bible_v1_SFW_/Sole_Survivor_Game_Design_Bible_v1 [SFW].docx",
+      "kind": "other",
+      "bytes": 2318256,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/idle.fbx",
+      "kind": "model",
+      "bytes": 708977,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/jump.fbx",
+      "kind": "model",
+      "bytes": 495265,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/left_strafe.fbx",
+      "kind": "model",
+      "bytes": 344241,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/left_strafe_walking.fbx",
+      "kind": "model",
+      "bytes": 378161,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/left_turn.fbx",
+      "kind": "model",
+      "bytes": 430209,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/left_turn_90.fbx",
+      "kind": "model",
+      "bytes": 359697,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/right_strafe.fbx",
+      "kind": "model",
+      "bytes": 344241,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/right_strafe_walking.fbx",
+      "kind": "model",
+      "bytes": 380001,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/right_turn.fbx",
+      "kind": "model",
+      "bytes": 430209,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/right_turn_90.fbx",
+      "kind": "model",
+      "bytes": 363361,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/running.fbx",
+      "kind": "model",
+      "bytes": 346593,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/imports/walking.fbx",
+      "kind": "model",
+      "bytes": 378161,
+      "source": "uploaded"
+    },
+    {
+      "path": "assets/models/rowan.glb",
+      "kind": "model",
+      "bytes": 987852,
+      "source": "project"
+    },
+    {
+      "path": "assets/ui/app_icon.webp",
+      "kind": "image",
+      "bytes": 87678,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/banner.webp",
+      "kind": "image",
+      "bytes": 70660,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/cover.webp",
+      "kind": "image",
+      "bytes": 122550,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/cover_sm.webp",
+      "kind": "image",
+      "bytes": 39204,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/explore_frame.webp",
+      "kind": "image",
+      "bytes": 51484,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/explore_frame_sm.webp",
+      "kind": "image",
+      "bytes": 9894,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/input.json",
+      "kind": "data",
+      "bytes": 17,
+      "source": "project"
+    },
+    {
+      "path": "assets/ui/title_poster.webp",
+      "kind": "image",
+      "bytes": 50888,
+      "source": "generated",
+      "role": "store art"
+    },
+    {
+      "path": "assets/ui/title_poster_sm.webp",
+      "kind": "image",
+      "bytes": 8036,
+      "source": "generated",
+      "role": "store art"
+    }
+  ]
+}
